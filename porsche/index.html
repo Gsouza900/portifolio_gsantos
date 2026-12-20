@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>Porsche Brasil — Painel Executivo de Vendas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Tokens Design System Lean (Linear / Vercel / Stripe / Tremor) */
+      --font: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --r-md: 8px;
+      --r-lg: 12px;
+      --r-pill: 9999px;
+      --gap: 16px;
+      --pad: 20px;
+
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --hover: #F1F5F9;
+      --border: #E2E8F0;
+      --border-s: #CBD5E1;
+
+      --txt: #0F172A;
+      --txt-2: #475569;
+      --txt-m: #64748B;
+
+      --accent: #2563EB;
+      --pos: #059669;
+      --neg: #DC2626;
+      --warn: #D97706;
+
+      /* Tokens semânticos, de contraste e séries de dados */
+      --on-accent: #FFFFFF;
+      --accent-soft: #EFF6FF;
+      --accent-hover: #1D4ED8;
+      --pos-soft: #ECFDF5;
+      --pos-txt: #047857;
+      --neg-soft: #FEF2F2;
+      --neg-txt: #B91C1C;
+      --warn-soft: #FFFBEB;
+      --warn-txt: #B45309;
+
+      --data-1: #2563EB;
+      --data-2: #0EA5E9;
+      --data-3: #059669;
+      --data-4: #D97706;
+      --data-5: #6366F1;
+      --data-muted: #94A3B8;
+
+      --tooltip-bg: #0F172A;
+      --tooltip-txt: #F8FAFC;
+      --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.04);
+      --shadow-hover: 0 4px 12px -2px rgb(15 23 42 / 0.06);
+
+      /* Design Foundation shared tokens */
+      --font-headline: var(--font);
+      --font-body: var(--font);
+      --font-label: var(--font-mono);
+      --positive: var(--pos);
+      --warning: var(--warn);
+      --error: var(--neg);
+      --focus: var(--accent);
+
+      /* Type scale (Dashboard) */
+      --display-size: clamp(1.5rem, 1.3rem + 0.9vw, 1.875rem);
+      --headline-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --subhead-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.1vw, 0.95rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+
+      --bg: #09090B;
+      --card: #121215;
+      --hover: #18181B;
+      --border: #27272A;
+      --border-s: #3F3F46;
+
+      --txt: #FAFAFA;
+      --txt-2: #A1A1AA;
+      --txt-m: #71717A;
+
+      --accent: #3B82F6;
+      --pos: #34D399;
+      --neg: #F87171;
+      --warn: #FBBF24;
+
+      --on-accent: #09090B;
+      --accent-soft: #172554;
+      --accent-hover: #60A5FA;
+      --pos-soft: #064E3B;
+      --pos-txt: #34D399;
+      --neg-soft: #450A0A;
+      --neg-txt: #F87171;
+      --warn-soft: #451A03;
+      --warn-txt: #FBBF24;
+
+      --data-1: #3B82F6;
+      --data-2: #38BDF8;
+      --data-3: #34D399;
+      --data-4: #FBBF24;
+      --data-5: #818CF8;
+      --data-muted: #52525B;
+
+      --tooltip-bg: #18181B;
+      --tooltip-txt: #FAFAFA;
+      --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+      --shadow-hover: 0 6px 16px -4px rgb(0 0 0 / 0.45);
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--txt);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color var(--dur-short) var(--ease-in-out),
+                  color var(--dur-short) var(--ease-in-out);
+    }
+    header { position: static !important; }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--gap);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--gap);
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-main {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .eyebrow-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--r-pill);
+      font-size: var(--label-size);
+      font-weight: 500;
+      line-height: 1.2;
+      border: 1px solid var(--border);
+      background-color: var(--card);
+      color: var(--txt-2);
+    }
+    .badge-pill.accent {
+      background-color: var(--accent-soft);
+      border-color: var(--border);
+      color: var(--accent);
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: var(--r-pill);
+      background-color: var(--pos);
+      flex-shrink: 0;
+    }
+    .page-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--txt);
+    }
+    .page-subtitle {
+      margin: 0;
+      font-size: var(--body-size);
+      color: var(--txt-2);
+      max-width: 65ch;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--r-md);
+      border: 1px solid var(--border);
+      background-color: var(--card);
+      color: var(--txt);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background-color: var(--hover);
+      border-color: var(--border-s);
+    }
+    .btn:active:not(:disabled) {
+      background-color: var(--border);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .btn-sm {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      font-size: var(--label-size);
+    }
+
+    /* Cards */
+    .card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: var(--pad);
+      box-shadow: var(--shadow-card);
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-in-out);
+    }
+    .card:hover {
+      border-color: var(--border-s);
+    }
+
+    /* Filter Bar */
+    .filter-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--txt-2);
+      letter-spacing: 0.01em;
+    }
+    .select-control, .input-control {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--r-md);
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      color: var(--txt);
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .select-control {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .select-control:hover, .input-control:hover {
+      border-color: var(--border-s);
+      background-color: var(--hover);
+    }
+    .input-control::placeholder {
+      color: var(--txt-m);
+      font-weight: 400;
+    }
+
+    .filter-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--border);
+    }
+    .filter-summary {
+      font-size: 0.8125rem;
+      color: var(--txt-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .filter-summary strong {
+      color: var(--txt);
+      font-weight: 600;
+    }
+    .active-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--r-pill);
+      border: 1px solid var(--border-s);
+      background-color: var(--hover);
+      color: var(--txt);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .filter-chip:hover {
+      background-color: var(--border);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--gap);
+    }
+    .kpi-card-wrap {
+      container-type: inline-size;
+    }
+    .kpi-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      height: 100%;
+    }
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .kpi-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--txt-2);
+    }
+    .delta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--r-pill);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      background-color: var(--hover);
+      color: var(--txt-2);
+      border: 1px solid var(--border);
+    }
+    .delta-pill.pos {
+      background-color: var(--pos-soft);
+      color: var(--pos-txt);
+      border-color: transparent;
+    }
+    .delta-pill.neg {
+      background-color: var(--neg-soft);
+      color: var(--neg-txt);
+      border-color: transparent;
+    }
+    .delta-pill.accent {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      color: var(--txt);
+      margin: 0;
+    }
+    .kpi-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--border);
+      font-size: var(--label-size);
+      color: var(--txt-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-meta-mono {
+      font-family: var(--font-mono);
+      color: var(--txt);
+      font-weight: 500;
+    }
+    @container (max-width: 280px) {
+      .kpi-meta {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    /* Charts Bento Layout */
+    .charts-row-primary {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--gap);
+    }
+    .charts-row-secondary {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: var(--gap);
+    }
+    .chart-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .chart-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .chart-eyebrow {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .chart-title {
+      margin: 0;
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      color: var(--txt);
+    }
+    .chart-question {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--txt-2);
+    }
+
+    /* Segmented toggle */
+    .segmented {
+      display: inline-flex;
+      padding: var(--space-xs);
+      border-radius: var(--r-md);
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      gap: var(--space-xs);
+      flex-shrink: 0;
+    }
+    .seg-btn {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border: 0;
+      border-radius: var(--r-md);
+      background-color: transparent;
+      color: var(--txt-2);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn:hover {
+      color: var(--txt);
+    }
+    .seg-btn.active {
+      background-color: var(--card);
+      color: var(--txt);
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Chart canvas containers */
+    .chart-canvas-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 290px;
+      height: 290px;
+    }
+    .donut-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
+      gap: var(--gap);
+      align-items: center;
+      min-height: 290px;
+    }
+    .donut-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 210px;
+      height: 210px;
+    }
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+    }
+    .donut-center-val {
+      font-size: 1.375rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--txt);
+      line-height: 1.1;
+    }
+    .donut-center-lbl {
+      font-size: var(--label-size);
+      color: var(--txt-2);
+    }
+
+    .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--r-md);
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .legend-item:hover {
+      background-color: var(--hover);
+      border-color: var(--border-s);
+    }
+    .legend-item.selected {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-width: 0;
+    }
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--r-pill);
+      flex-shrink: 0;
+    }
+    .legend-name {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--txt);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .legend-right {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .legend-pct {
+      color: var(--txt);
+      font-weight: 600;
+    }
+    .legend-count {
+      color: var(--txt-2);
+    }
+
+    .chart-footnote {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: var(--label-size);
+      color: var(--txt-2);
+      padding-top: var(--space-xs);
+      border-top: 1px solid var(--border);
+    }
+
+    .empty-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      background-color: var(--card);
+      border-radius: var(--r-md);
+      text-align: center;
+      padding: var(--pad);
+      z-index: 2;
+    }
+    .empty-overlay.visible {
+      display: flex;
+    }
+    .empty-title {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--txt);
+      margin: 0;
+    }
+    .empty-desc {
+      font-size: 0.8125rem;
+      color: var(--txt-2);
+      margin: 0;
+    }
+
+    /* Data Table Section */
+    .table-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--gap);
+    }
+    .search-box {
+      width: min(320px, 100%);
+    }
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+    thead th {
+      background-color: var(--bg);
+      color: var(--txt-2);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th.num, td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .sort-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: transparent;
+      border: 0;
+      padding: var(--space-xs) 0;
+      color: inherit;
+      font: inherit;
+      text-transform: inherit;
+      letter-spacing: inherit;
+      cursor: pointer;
+    }
+    .sort-btn:hover {
+      color: var(--txt);
+    }
+    .sort-btn.active {
+      color: var(--accent);
+    }
+    tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--border);
+      color: var(--txt);
+      white-space: nowrap;
+    }
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+    tbody tr:hover {
+      background-color: var(--hover);
+    }
+    .mono-cell {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--txt-2);
+    }
+    .price-cell {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--txt);
+    }
+    .model-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--r-pill);
+      font-size: var(--label-size);
+      font-weight: 500;
+      background-color: var(--hover);
+      border: 1px solid var(--border);
+      color: var(--txt);
+    }
+    .table-empty-cell {
+      text-align: center;
+      padding: var(--space-xl);
+      color: var(--txt-2);
+    }
+
+    .table-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Footer note */
+    .source-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--border);
+      font-size: var(--label-size);
+      color: var(--txt-2);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1080px) {
+      .filter-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .charts-row-primary,
+      .charts-row-secondary {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .donut-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+      }
+      .filter-grid {
+        grid-template-columns: 1fr;
+      }
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .topbar-actions {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="topbar-main">
+        <div class="eyebrow-row">
+          <span class="badge-pill accent">
+            <span class="status-dot" aria-hidden="true"></span>
+            Base Sanitizada • 100 Vendas
+          </span>
+          <span class="badge-pill">Design System Lean</span>
+        </div>
+        <h1 class="page-title">Painel Executivo de Vendas Porsche</h1>
+        <p class="page-subtitle">
+          Exploração interativa de faturamento, mix de modelos, distribuição geográfica e modalidades de pagamento sobre a base tratada de 100 operações.
+        </p>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="theme-toggle" class="btn" aria-pressed="false" onclick="toggleTheme()">
+          <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <span id="theme-label">Modo Escuro</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Filtros Interativos -->
+    <section class="card filter-panel" aria-label="Filtros interativos">
+      <div class="filter-grid">
+        <div class="field-group">
+          <label class="field-label" for="filter-model">Modelo</label>
+          <select id="filter-model" class="select-control" onchange="applyFilters()">
+            <option value="">Todos os modelos</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="filter-state">Estado (UF)</label>
+          <select id="filter-state" class="select-control" onchange="onStateFilterChange()">
+            <option value="">Todos os estados</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="filter-city">Cidade</label>
+          <select id="filter-city" class="select-control" onchange="applyFilters()">
+            <option value="">Todas as cidades</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="filter-year">Ano do Modelo</label>
+          <select id="filter-year" class="select-control" onchange="applyFilters()">
+            <option value="">Todos os anos</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="filter-payment">Método de Pagamento</label>
+          <select id="filter-payment" class="select-control" onchange="applyFilters()">
+            <option value="">Todos os métodos</option>
+          </select>
+        </div>
+
+        <button type="button" id="btn-reset-filters" class="btn" onclick="resetFilters()" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          Limpar filtros
+        </button>
+      </div>
+
+      <div class="filter-status-bar">
+        <div class="filter-summary" id="filter-summary">
+          Exibindo <strong>100</strong> de <strong>100</strong> vendas sanitizadas
+        </div>
+        <div class="active-chips" id="active-chips" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Indicadores de Topo (KPIs) -->
+    <section class="kpi-grid" aria-label="Indicadores principais">
+      <div class="kpi-card-wrap">
+        <article class="card kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">Total de Vendas</span>
+            <span class="delta-pill accent" id="kpi-sales-share">100% da base</span>
+          </div>
+          <p class="kpi-value" id="kpi-total-sales">100</p>
+          <div class="kpi-meta">
+            <span>Modelos ativos no recorte</span>
+            <span class="kpi-meta-mono" id="kpi-models-count">7 linhas</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="kpi-card-wrap">
+        <article class="card kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">Receita Total</span>
+            <span class="delta-pill pos" id="kpi-revenue-share">100% do faturamento</span>
+          </div>
+          <p class="kpi-value" id="kpi-total-revenue">R$ 0</p>
+          <div class="kpi-meta">
+            <span>Maior venda registrada</span>
+            <span class="kpi-meta-mono" id="kpi-max-sale">R$ 0</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="kpi-card-wrap">
+        <article class="card kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">Ticket Médio</span>
+            <span class="delta-pill" id="kpi-ticket-delta">Base completa</span>
+          </div>
+          <p class="kpi-value" id="kpi-avg-ticket">R$ 0</p>
+          <div class="kpi-meta">
+            <span>Amplitude de preço</span>
+            <span class="kpi-meta-mono" id="kpi-price-range">R$ 0 – R$ 0</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Linha 1 de Gráficos: Receita por Modelo + Métodos de Pagamento -->
+    <section class="charts-row-primary" aria-label="Análise por modelo e pagamento">
+      <!-- Pergunta 1 -->
+      <article class="card chart-card">
+        <div class="chart-header">
+          <div class="chart-title-group">
+            <span class="chart-eyebrow">Pergunta 01 • Mix de Portfólio</span>
+            <h2 class="chart-title">Receita Total por Modelo</h2>
+            <p class="chart-question">Quais modelos concentram o faturamento e como se comparam em volume?</p>
+          </div>
+          <div class="segmented" role="group" aria-label="Métrica por modelo">
+            <button type="button" class="seg-btn active" id="btn-model-rev" onclick="setModelMetric('revenue')">Receita (R$)</button>
+            <button type="button" class="seg-btn" id="btn-model-vol" onclick="setModelMetric('volume')">Volume (un.)</button>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="chart-model-revenue" aria-label="Gráfico de receita total por modelo Porsche"></canvas>
+          <div class="empty-overlay" id="empty-model">
+            <p class="empty-title">Sem dados para exibir</p>
+            <p class="empty-desc">Nenhuma venda corresponde aos filtros selecionados.</p>
+            <button type="button" class="btn btn-sm" onclick="resetFilters()">Restaurar filtros</button>
+          </div>
+        </div>
+        <div class="chart-footnote">
+          <span>Clique em uma barra para filtrar pelo modelo</span>
+          <span class="kpi-meta-mono" id="footnote-top-model">—</span>
+        </div>
+      </article>
+
+      <!-- Pergunta 4 -->
+      <article class="card chart-card">
+        <div class="chart-header">
+          <div class="chart-title-group">
+            <span class="chart-eyebrow">Pergunta 04 • Estrutura Financeira</span>
+            <h2 class="chart-title">Participação dos Métodos de Pagamento</h2>
+            <p class="chart-question">Como os compradores financiam ou quitam os veículos?</p>
+          </div>
+        </div>
+        <div class="donut-layout" style="position:relative;">
+          <div class="donut-wrap">
+            <canvas id="chart-payment-share" aria-label="Gráfico de participação dos métodos de pagamento"></canvas>
+            <div class="donut-center">
+              <span class="donut-center-val" id="donut-center-val">100</span>
+              <span class="donut-center-lbl">vendas</span>
+            </div>
+          </div>
+          <div class="legend-list" id="payment-legend-list"></div>
+          <div class="empty-overlay" id="empty-payment">
+            <p class="empty-title">Sem dados para exibir</p>
+            <p class="empty-desc">Ajuste os filtros para visualizar os métodos de pagamento.</p>
+          </div>
+        </div>
+        <div class="chart-footnote">
+          <span>Clique em um método para filtrar</span>
+          <span class="kpi-meta-mono" id="footnote-top-payment">—</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Linha 2 de Gráficos: Distribuição por Estado/Região + Volume e Faturamento por Ano -->
+    <section class="charts-row-secondary" aria-label="Análise geográfica e temporal">
+      <!-- Pergunta 3 -->
+      <article class="card chart-card">
+        <div class="chart-header">
+          <div class="chart-title-group">
+            <span class="chart-eyebrow">Pergunta 03 • Pegada Geográfica</span>
+            <h2 class="chart-title">Distribuição por Estado e Região</h2>
+            <p class="chart-question">Onde está concentrada a demanda por unidade federativa?</p>
+          </div>
+          <div class="segmented" role="group" aria-label="Agrupamento geográfico">
+            <button type="button" class="seg-btn active" id="btn-geo-state" onclick="setGeoMode('state')">Estado (UF)</button>
+            <button type="button" class="seg-btn" id="btn-geo-region" onclick="setGeoMode('region')">Região</button>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="chart-state-dist" aria-label="Gráfico de distribuição por estado ou região"></canvas>
+          <div class="empty-overlay" id="empty-geo">
+            <p class="empty-title">Sem dados para exibir</p>
+            <p class="empty-desc">Nenhuma praça encontrada para o recorte atual.</p>
+          </div>
+        </div>
+        <div class="chart-footnote">
+          <span>Clique em uma UF no gráfico para filtrar</span>
+          <span class="kpi-meta-mono" id="footnote-top-geo">—</span>
+        </div>
+      </article>
+
+      <!-- Pergunta 2 -->
+      <article class="card chart-card">
+        <div class="chart-header">
+          <div class="chart-title-group">
+            <span class="chart-eyebrow">Pergunta 02 • Evolução por Safra</span>
+            <h2 class="chart-title">Volume de Vendas e Faturamento por Ano</h2>
+            <p class="chart-question">Como evoluem as entregas e a receita acumulada por ano-modelo?</p>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="chart-year-trend" aria-label="Gráfico combinado de volume e faturamento por ano do modelo"></canvas>
+          <div class="empty-overlay" id="empty-year">
+            <p class="empty-title">Sem dados para exibir</p>
+            <p class="empty-desc">Nenhum ano-modelo disponível no recorte atual.</p>
+          </div>
+        </div>
+        <div class="chart-footnote">
+          <span>Barras: Volume (un.) • Linha: Faturamento (R$ mi)</span>
+          <span class="kpi-meta-mono" id="footnote-top-year">—</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Tabela de Registros Sanitizados -->
+    <section class="card table-card" aria-label="Detalhamento das vendas">
+      <div class="table-toolbar">
+        <div class="chart-title-group">
+          <span class="chart-eyebrow">Auditoria da Base</span>
+          <h2 class="chart-title">Registro Sanitizado de Operações</h2>
+          <p class="chart-question">Consulta granular dos registros com ordenação e busca instantânea.</p>
+        </div>
+        <div class="field-group search-box">
+          <label class="field-label" for="table-search">Buscar na tabela</label>
+          <input type="search" id="table-search" class="input-control" placeholder="ID, modelo, cidade ou UF…" oninput="onSearchInput()">
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th><button type="button" class="sort-btn" data-sort="id" onclick="setSort('id')">ID <span aria-hidden="true">↕</span></button></th>
+              <th><button type="button" class="sort-btn" data-sort="modelo" onclick="setSort('modelo')">Modelo <span aria-hidden="true">↕</span></button></th>
+              <th><button type="button" class="sort-btn" data-sort="cidade" onclick="setSort('cidade')">Cidade <span aria-hidden="true">↕</span></button></th>
+              <th><button type="button" class="sort-btn" data-sort="estado" onclick="setSort('estado')">UF <span aria-hidden="true">↕</span></button></th>
+              <th><button type="button" class="sort-btn" data-sort="regiao" onclick="setSort('regiao')">Região <span aria-hidden="true">↕</span></button></th>
+              <th class="num"><button type="button" class="sort-btn" data-sort="ano" onclick="setSort('ano')">Ano <span aria-hidden="true">↕</span></button></th>
+              <th><button type="button" class="sort-btn" data-sort="metodo" onclick="setSort('metodo')">Pagamento <span aria-hidden="true">↕</span></button></th>
+              <th class="num"><button type="button" class="sort-btn active" data-sort="preco" onclick="setSort('preco')">Preço (R$) <span aria-hidden="true">↓</span></button></th>
+            </tr>
+          </thead>
+          <tbody id="sales-table-body"></tbody>
+        </table>
+      </div>
+
+      <div class="table-footer">
+        <span class="filter-summary" id="table-range-info">Mostrando 1–12 de 100 registros</span>
+        <div class="pagination-controls">
+          <button type="button" id="btn-prev-page" class="btn btn-sm" onclick="changePage(-1)">Anterior</button>
+          <span class="kpi-meta-mono" id="page-indicator">1 / 9</span>
+          <button type="button" id="btn-next-page" class="btn btn-sm" onclick="changePage(1)">Próxima</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      <span>Fonte: Planilha Base Porsche (sanitizada) — 100 vendas com normalização de modelo, praça geográfica, ano numérico, preço e método de pagamento.</span>
+      <span class="kpi-meta-mono">Valores em BRL (R$)</span>
+    </footer>
+  </div>
+
+  <script>
+    // Base sanitizada: 100 registros válidos de vendas Porsche no Brasil
+    const SALES_DATA = [
+      { id: `V-001`, modelo: `Macan`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2024, metodo: `Financiamento`, preco: 589000 },
+      { id: `V-002`, modelo: `911 Carrera`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2024, metodo: `PIX / Transferência`, preco: 1140000 },
+      { id: `V-003`, modelo: `Cayenne`, cidade: `Rio de Janeiro`, estado: `RJ`, regiao: `Sudeste`, ano: 2023, metodo: `Financiamento`, preco: 845000 },
+      { id: `V-004`, modelo: `Taycan`, cidade: `Curitiba`, estado: `PR`, regiao: `Sul`, ano: 2024, metodo: `Leasing`, preco: 890000 },
+      { id: `V-005`, modelo: `Macan`, cidade: `Campinas`, estado: `SP`, regiao: `Sudeste`, ano: 2023, metodo: `Consórcio`, preco: 545000 },
+      { id: `V-006`, modelo: `Panamera`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2024, metodo: `PIX / Transferência`, preco: 1060000 },
+      { id: `V-007`, modelo: `Cayenne`, cidade: `Belo Horizonte`, estado: `MG`, regiao: `Sudeste`, ano: 2024, metodo: `Financiamento`, preco: 910000 },
+      { id: `V-008`, modelo: `718 Boxster`, cidade: `Florianópolis`, estado: `SC`, regiao: `Sul`, ano: 2023, metodo: `PIX / Transferência`, preco: 635000 },
+      { id: `V-009`, modelo: `911 Carrera`, cidade: `Rio de Janeiro`, estado: `RJ`, regiao: `Sudeste`, ano: 2025, metodo: `PIX / Transferência`, preco: 1295000 },
+      { id: `V-010`, modelo: `Macan`, cidade: `Brasília`, estado: `DF`, regiao: `Centro-Oeste`, ano: 2024, metodo: `Financiamento`, preco: 615000 },
+      { id: `V-011`, modelo: `Cayenne`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2025, metodo: `Leasing`, preco: 980000 },
+      { id: `V-012`, modelo: `Taycan`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2023, metodo: `Financiamento`, preco: 795000 },
+      { id: `V-013`, modelo: `Macan`, cidade: `Porto Alegre`, estado: `RS`, regiao: `Sul`, ano: 2022, metodo: `Consórcio`, preco: 515000 },
+      { id: `V-014`, modelo: `718 Cayman`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2024, metodo: `PIX / Transferência`, preco: 620000 },
+      { id: `V-015`, modelo: `911 Carrera`, cidade: `Curitiba`, estado: `PR`, regiao: `Sul`, ano: 2024, metodo: `PIX / Transferência`, preco: 1185000 },
+      { id: `V-016`, modelo: `Cayenne`, cidade: `Ribeirão Preto`, estado: `SP`, regiao: `Sudeste`, ano: 2023, metodo: `Financiamento`, preco: 860000 },
+      { id: `V-017`, modelo: `Macan`, cidade: `Rio de Janeiro`, estado: `RJ`, regiao: `Sudeste`, ano: 2024, metodo: `Financiamento`, preco: 598000 },
+      { id: `V-018`, modelo: `Panamera`, cidade: `Brasília`, estado: `DF`, regiao: `Centro-Oeste`, ano: 2023, metodo: `Leasing`, preco: 945000 },
+      { id: `V-019`, modelo: `Cayenne`, cidade: `Balneário Camboriú`, estado: `SC`, regiao: `Sul`, ano: 2025, metodo: `PIX / Transferência`, preco: 1090000 },
+      { id: `V-020`, modelo: `Taycan`, cidade: `Rio de Janeiro`, estado: `RJ`, regiao: `Sudeste`, ano: 2024, metodo: `Financiamento`, preco: 870000 },
+      { id: `V-021`, modelo: `Macan`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2025, metodo: `PIX / Transferência`, preco: 645000 },
+      { id: `V-022`, modelo: `911 Carrera`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2023, metodo: `Financiamento`, preco: 1040000 },
+      { id: `V-023`, modelo: `Cayenne`, cidade: `Curitiba`, estado: `PR`, regiao: `Sul`, ano: 2022, metodo: `Consórcio`, preco: 785000 },
+      { id: `V-024`, modelo: `718 Boxster`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2024, metodo: `Financiamento`, preco: 665000 },
+      { id: `V-025`, modelo: `Macan`, cidade: `Belo Horizonte`, estado: `MG`, regiao: `Sudeste`, ano: 2023, metodo: `Financiamento`, preco: 560000 },
+      { id: `V-026`, modelo: `911 Carrera`, cidade: `Balneário Camboriú`, estado: `SC`, regiao: `Sul`, ano: 2025, metodo: `PIX / Transferência`, preco: 1380000 },
+      { id: `V-027`, modelo: `Cayenne`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2024, metodo: `Financiamento`, preco: 935000 },
+      { id: `V-028`, modelo: `Taycan`, cidade: `Campinas`, estado: `SP`, regiao: `Sudeste`, ano: 2025, metodo: `Leasing`, preco: 960000 },
+      { id: `V-029`, modelo: `Macan`, cidade: `Recife`, estado: `PE`, regiao: `Nordeste`, ano: 2023, metodo: `Financiamento`, preco: 552000 },
+      { id: `V-030`, modelo: `Panamera`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2025, metodo: `PIX / Transferência`, preco: 1210000 },
+      { id: `V-031`, modelo: `Cayenne`, cidade: `Porto Alegre`, estado: `RS`, regiao: `Sul`, ano: 2024, metodo: `Financiamento`, preco: 895000 },
+      { id: `V-032`, modelo: `718 Cayman`, cidade: `Rio de Janeiro`, estado: `RJ`, regiao: `Sudeste`, ano: 2023, metodo: `Consórcio`, preco: 590000 },
+      { id: `V-033`, modelo: `Macan`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2022, metodo: `Financiamento`, preco: 510000 },
+      { id: `V-034`, modelo: `911 Carrera`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2024, metodo: `PIX / Transferência`, preco: 1190000 },
+      { id: `V-035`, modelo: `Cayenne`, cidade: `Salvador`, estado: `BA`, regiao: `Nordeste`, ano: 2024, metodo: `Financiamento`, preco: 920000 },
+      { id: `V-036`, modelo: `Macan`, cidade: `Curitiba`, estado: `PR`, regiao: `Sul`, ano: 2024, metodo: `Consórcio`, preco: 595000 },
+      { id: `V-037`, modelo: `Taycan`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2024, metodo: `Leasing`, preco: 915000 },
+      { id: `V-038`, modelo: `911 Carrera`, cidade: `Brasília`, estado: `DF`, regiao: `Centro-Oeste`, ano: 2025, metodo: `PIX / Transferência`, preco: 1340000 },
+      { id: `V-039`, modelo: `Cayenne`, cidade: `Rio de Janeiro`, estado: `RJ`, regiao: `Sudeste`, ano: 2024, metodo: `Financiamento`, preco: 905000 },
+      { id: `V-040`, modelo: `Macan`, cidade: `Florianópolis`, estado: `SC`, regiao: `Sul`, ano: 2023, metodo: `PIX / Transferência`, preco: 572000 },
+      { id: `V-041`, modelo: `Panamera`, cidade: `Rio de Janeiro`, estado: `RJ`, regiao: `Sudeste`, ano: 2024, metodo: `Financiamento`, preco: 1020000 },
+      { id: `V-042`, modelo: `Macan`, cidade: `Goiânia`, estado: `GO`, regiao: `Centro-Oeste`, ano: 2024, metodo: `Consórcio`, preco: 605000 },
+      { id: `V-043`, modelo: `718 Boxster`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2022, metodo: `PIX / Transferência`, preco: 585000 },
+      { id: `V-044`, modelo: `Cayenne`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2023, metodo: `Financiamento`, preco: 870000 },
+      { id: `V-045`, modelo: `911 Carrera`, cidade: `Belo Horizonte`, estado: `MG`, regiao: `Sudeste`, ano: 2024, metodo: `PIX / Transferência`, preco: 1165000 },
+      { id: `V-046`, modelo: `Macan`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2021, metodo: `Financiamento`, preco: 492000 },
+      { id: `V-047`, modelo: `Taycan`, cidade: `Florianópolis`, estado: `SC`, regiao: `Sul`, ano: 2023, metodo: `Leasing`, preco: 830000 },
+      { id: `V-048`, modelo: `Cayenne`, cidade: `Campinas`, estado: `SP`, regiao: `Sudeste`, ano: 2025, metodo: `PIX / Transferência`, preco: 1045000 },
+      { id: `V-049`, modelo: `Macan`, cidade: `Londrina`, estado: `PR`, regiao: `Sul`, ano: 2023, metodo: `Consórcio`, preco: 548000 },
+      { id: `V-050`, modelo: `911 Carrera`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2025, metodo: `PIX / Transferência`, preco: 1410000 },
+      { id: `V-051`, modelo: `Cayenne`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2021, metodo: `Financiamento`, preco: 740000 },
+      { id: `V-052`, modelo: `Macan`, cidade: `Rio de Janeiro`, estado: `RJ`, regiao: `Sudeste`, ano: 2025, metodo: `Financiamento`, preco: 655000 },
+      { id: `V-053`, modelo: `718 Cayman`, cidade: `Curitiba`, estado: `PR`, regiao: `Sul`, ano: 2024, metodo: `PIX / Transferência`, preco: 635000 },
+      { id: `V-054`, modelo: `Panamera`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2022, metodo: `Leasing`, preco: 890000 },
+      { id: `V-055`, modelo: `Cayenne`, cidade: `Brasília`, estado: `DF`, regiao: `Centro-Oeste`, ano: 2024, metodo: `Financiamento`, preco: 940000 },
+      { id: `V-056`, modelo: `Macan`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2024, metodo: `PIX / Transferência`, preco: 612000 },
+      { id: `V-057`, modelo: `Taycan`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2022, metodo: `Financiamento`, preco: 745000 },
+      { id: `V-058`, modelo: `911 Carrera`, cidade: `Porto Alegre`, estado: `RS`, regiao: `Sul`, ano: 2023, metodo: `PIX / Transferência`, preco: 1085000 },
+      { id: `V-059`, modelo: `Cayenne`, cidade: `Belo Horizonte`, estado: `MG`, regiao: `Sudeste`, ano: 2022, metodo: `Consórcio`, preco: 790000 },
+      { id: `V-060`, modelo: `Macan`, cidade: `Niterói`, estado: `RJ`, regiao: `Sudeste`, ano: 2024, metodo: `Financiamento`, preco: 592000 },
+      { id: `V-061`, modelo: `911 Carrera`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2022, metodo: `PIX / Transferência`, preco: 965000 },
+      { id: `V-062`, modelo: `Cayenne`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2024, metodo: `Leasing`, preco: 970000 },
+      { id: `V-063`, modelo: `Macan`, cidade: `Ribeirão Preto`, estado: `SP`, regiao: `Sudeste`, ano: 2023, metodo: `Financiamento`, preco: 568000 },
+      { id: `V-064`, modelo: `718 Boxster`, cidade: `Rio de Janeiro`, estado: `RJ`, regiao: `Sudeste`, ano: 2025, metodo: `PIX / Transferência`, preco: 705000 },
+      { id: `V-065`, modelo: `Taycan`, cidade: `Belo Horizonte`, estado: `MG`, regiao: `Sudeste`, ano: 2024, metodo: `Financiamento`, preco: 880000 },
+      { id: `V-066`, modelo: `Macan`, cidade: `Salvador`, estado: `BA`, regiao: `Nordeste`, ano: 2024, metodo: `Consórcio`, preco: 602000 },
+      { id: `V-067`, modelo: `Cayenne`, cidade: `Curitiba`, estado: `PR`, regiao: `Sul`, ano: 2025, metodo: `PIX / Transferência`, preco: 1065000 },
+      { id: `V-068`, modelo: `Panamera`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2024, metodo: `Financiamento`, preco: 1095000 },
+      { id: `V-069`, modelo: `911 Carrera`, cidade: `Campinas`, estado: `SP`, regiao: `Sudeste`, ano: 2024, metodo: `PIX / Transferência`, preco: 1210000 },
+      { id: `V-070`, modelo: `Macan`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2023, metodo: `Consórcio`, preco: 558000 },
+      { id: `V-071`, modelo: `Cayenne`, cidade: `Goiânia`, estado: `GO`, regiao: `Centro-Oeste`, ano: 2023, metodo: `Financiamento`, preco: 855000 },
+      { id: `V-072`, modelo: `718 Cayman`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2021, metodo: `Financiamento`, preco: 545000 },
+      { id: `V-073`, modelo: `Macan`, cidade: `Uberlândia`, estado: `MG`, regiao: `Sudeste`, ano: 2024, metodo: `Financiamento`, preco: 590000 },
+      { id: `V-074`, modelo: `Taycan`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2025, metodo: `Leasing`, preco: 1020000 },
+      { id: `V-075`, modelo: `911 Carrera`, cidade: `Rio de Janeiro`, estado: `RJ`, regiao: `Sudeste`, ano: 2021, metodo: `PIX / Transferência`, preco: 910000 },
+      { id: `V-076`, modelo: `Cayenne`, cidade: `Florianópolis`, estado: `SC`, regiao: `Sul`, ano: 2024, metodo: `Financiamento`, preco: 915000 },
+      { id: `V-077`, modelo: `Macan`, cidade: `Curitiba`, estado: `PR`, regiao: `Sul`, ano: 2025, metodo: `PIX / Transferência`, preco: 660000 },
+      { id: `V-078`, modelo: `Panamera`, cidade: `Curitiba`, estado: `PR`, regiao: `Sul`, ano: 2023, metodo: `Financiamento`, preco: 960000 },
+      { id: `V-079`, modelo: `Cayenne`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2022, metodo: `Consórcio`, preco: 810000 },
+      { id: `V-080`, modelo: `911 Carrera`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2024, metodo: `Leasing`, preco: 1245000 },
+      { id: `V-081`, modelo: `Macan`, cidade: `Porto Alegre`, estado: `RS`, regiao: `Sul`, ano: 2024, metodo: `Financiamento`, preco: 608000 },
+      { id: `V-082`, modelo: `Taycan`, cidade: `Brasília`, estado: `DF`, regiao: `Centro-Oeste`, ano: 2023, metodo: `PIX / Transferência`, preco: 815000 },
+      { id: `V-083`, modelo: `Cayenne`, cidade: `Rio de Janeiro`, estado: `RJ`, regiao: `Sudeste`, ano: 2025, metodo: `PIX / Transferência`, preco: 1080000 },
+      { id: `V-084`, modelo: `718 Boxster`, cidade: `Campinas`, estado: `SP`, regiao: `Sudeste`, ano: 2023, metodo: `Consórcio`, preco: 610000 },
+      { id: `V-085`, modelo: `Macan`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2024, metodo: `Financiamento`, preco: 618000 },
+      { id: `V-086`, modelo: `911 Carrera`, cidade: `Florianópolis`, estado: `SC`, regiao: `Sul`, ano: 2024, metodo: `PIX / Transferência`, preco: 1220000 },
+      { id: `V-087`, modelo: `Cayenne`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2024, metodo: `Financiamento`, preco: 945000 },
+      { id: `V-088`, modelo: `Macan`, cidade: `Belo Horizonte`, estado: `MG`, regiao: `Sudeste`, ano: 2021, metodo: `Consórcio`, preco: 498000 },
+      { id: `V-089`, modelo: `Taycan`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2024, metodo: `PIX / Transferência`, preco: 930000 },
+      { id: `V-090`, modelo: `Panamera`, cidade: `Porto Alegre`, estado: `RS`, regiao: `Sul`, ano: 2024, metodo: `PIX / Transferência`, preco: 1120000 },
+      { id: `V-091`, modelo: `Macan`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2022, metodo: `Financiamento`, preco: 525000 },
+      { id: `V-092`, modelo: `911 Carrera`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2023, metodo: `Financiamento`, preco: 1090000 },
+      { id: `V-093`, modelo: `Cayenne`, cidade: `Recife`, estado: `PE`, regiao: `Nordeste`, ano: 2023, metodo: `Financiamento`, preco: 865000 },
+      { id: `V-094`, modelo: `718 Cayman`, cidade: `Belo Horizonte`, estado: `MG`, regiao: `Sudeste`, ano: 2025, metodo: `PIX / Transferência`, preco: 685000 },
+      { id: `V-095`, modelo: `Macan`, cidade: `Curitiba`, estado: `PR`, regiao: `Sul`, ano: 2021, metodo: `Consórcio`, preco: 495000 },
+      { id: `V-096`, modelo: `Taycan`, cidade: `Rio de Janeiro`, estado: `RJ`, regiao: `Sudeste`, ano: 2022, metodo: `Leasing`, preco: 760000 },
+      { id: `V-097`, modelo: `Cayenne`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2025, metodo: `PIX / Transferência`, preco: 1125000 },
+      { id: `V-098`, modelo: `911 Carrera`, cidade: `Brasília`, estado: `DF`, regiao: `Centro-Oeste`, ano: 2021, metodo: `Financiamento`, preco: 895000 },
+      { id: `V-099`, modelo: `Macan`, cidade: `Balneário Camboriú`, estado: `SC`, regiao: `Sul`, ano: 2025, metodo: `PIX / Transferência`, preco: 672000 },
+      { id: `V-100`, modelo: `Cayenne`, cidade: `São Paulo`, estado: `SP`, regiao: `Sudeste`, ano: 2024, metodo: `Leasing`, preco: 960000 }
+    ];
+
+    // Estado da aplicação
+    const state = {
+      modelMetric: 'revenue', // 'revenue' | 'volume'
+      geoMode: 'state',       // 'state' | 'region'
+      sortKey: 'preco',
+      sortDir: 'desc',
+      search: '',
+      page: 1,
+      pageSize: 12,
+      theme: 'light'
+    };
+
+    const charts = {
+      model: null,
+      payment: null,
+      geo: null,
+      year: null
+    };
+
+    // Utilitários de formatação PT-BR
+    const fmtBRL = new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+      maximumFractionDigits: 0
+    });
+
+    const fmtInt = new Intl.NumberFormat('pt-BR');
+
+    function formatCompactBRL(value) {
+      if (value >= 1000000) {
+        return `R$ ${(value / 1000000).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} mi`;
+      }
+      return fmtBRL.format(value);
+    }
+
+    function getThemeTokens() {
+      const cs = getComputedStyle(document.documentElement);
+      return {
+        font: cs.getPropertyValue('--font').trim() || 'Inter, system-ui, sans-serif',
+        fontMono: cs.getPropertyValue('--font-mono').trim() || 'monospace',
+        txt: cs.getPropertyValue('--txt').trim(),
+        txt2: cs.getPropertyValue('--txt-2').trim(),
+        txtM: cs.getPropertyValue('--txt-m').trim(),
+        border: cs.getPropertyValue('--border').trim(),
+        card: cs.getPropertyValue('--card').trim(),
+        accent: cs.getPropertyValue('--accent').trim(),
+        pos: cs.getPropertyValue('--pos').trim(),
+        warn: cs.getPropertyValue('--warn').trim(),
+        neg: cs.getPropertyValue('--neg').trim(),
+        data1: cs.getPropertyValue('--data-1').trim(),
+        data2: cs.getPropertyValue('--data-2').trim(),
+        data3: cs.getPropertyValue('--data-3').trim(),
+        data4: cs.getPropertyValue('--data-4').trim(),
+        data5: cs.getPropertyValue('--data-5').trim(),
+        dataMuted: cs.getPropertyValue('--data-muted').trim(),
+        tooltipBg: cs.getPropertyValue('--tooltip-bg').trim(),
+        tooltipTxt: cs.getPropertyValue('--tooltip-txt').trim()
+      };
+    }
+
+    // Popula seletores iniciais
+    function initFilterOptions() {
+      const models = Array.from(new Set(SALES_DATA.map(d => d.modelo))).sort();
+      const states = Array.from(new Set(SALES_DATA.map(d => d.estado))).sort();
+      const years = Array.from(new Set(SALES_DATA.map(d => d.ano))).sort((a, b) => b - a);
+      const payments = Array.from(new Set(SALES_DATA.map(d => d.metodo))).sort();
+
+      populateSelect('filter-model', models, 'Todos os modelos');
+      populateSelect('filter-state', states, 'Todos os estados');
+      populateSelect('filter-year', years, 'Todos os anos');
+      populateSelect('filter-payment', payments, 'Todos os métodos');
+      refreshCityOptions('');
+    }
+
+    function populateSelect(id, items, defaultLabel) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const current = el.value;
+      el.innerHTML = '';
+      const defOpt = document.createElement('option');
+      defOpt.value = '';
+      defOpt.textContent = defaultLabel;
+      el.appendChild(defOpt);
+
+      items.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = String(item);
+        opt.textContent = String(item);
+        el.appendChild(opt);
+      });
+
+      if (items.map(String).includes(current)) {
+        el.value = current;
+      }
+    }
+
+    function refreshCityOptions(selectedState) {
+      const source = selectedState
+        ? SALES_DATA.filter(d => d.estado === selectedState)
+        : SALES_DATA;
+      const cities = Array.from(new Set(source.map(d => d.cidade))).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      populateSelect('filter-city', cities, 'Todas as cidades');
+    }
+
+    function getActiveFilters() {
+      const modelEl = document.getElementById('filter-model');
+      const stateEl = document.getElementById('filter-state');
+      const cityEl = document.getElementById('filter-city');
+      const yearEl = document.getElementById('filter-year');
+      const paymentEl = document.getElementById('filter-payment');
+      return {
+        modelo: modelEl ? modelEl.value : '',
+        estado: stateEl ? stateEl.value : '',
+        cidade: cityEl ? cityEl.value : '',
+        ano: yearEl ? yearEl.value : '',
+        metodo: paymentEl ? paymentEl.value : ''
+      };
+    }
+
+    function getFilteredData() {
+      const f = getActiveFilters();
+      return SALES_DATA.filter(row => {
+        if (f.modelo && row.modelo !== f.modelo) return false;
+        if (f.estado && row.estado !== f.estado) return false;
+        if (f.cidade && row.cidade !== f.cidade) return false;
+        if (f.ano && String(row.ano) !== f.ano) return false;
+        if (f.metodo && row.metodo !== f.metodo) return false;
+        return true;
+      });
+    }
+
+    function onStateFilterChange() {
+      const stateEl = document.getElementById('filter-state');
+      refreshCityOptions(stateEl ? stateEl.value : '');
+      applyFilters();
+    }
+
+    function applyFilters() {
+      state.page = 1;
+      renderAll();
+    }
+
+    function resetFilters() {
+      const ids = ['filter-model', 'filter-state', 'filter-city', 'filter-year', 'filter-payment'];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      refreshCityOptions('');
+      const searchEl = document.getElementById('table-search');
+      if (searchEl) searchEl.value = '';
+      state.search = '';
+      state.page = 1;
+      renderAll();
+    }
+
+    function clearSingleFilter(filterKey) {
+      const map = {
+        modelo: 'filter-model',
+        estado: 'filter-state',
+        cidade: 'filter-city',
+        ano: 'filter-year',
+        metodo: 'filter-payment'
+      };
+      const el = document.getElementById(map[filterKey]);
+      if (el) el.value = '';
+      if (filterKey === 'estado') {
+        refreshCityOptions('');
+      }
+      applyFilters();
+    }
+
+    function toggleFilterValue(selectId, value) {
+      const el = document.getElementById(selectId);
+      if (!el) return;
+      el.value = (el.value === String(value)) ? '' : String(value);
+      if (selectId === 'filter-state') {
+        refreshCityOptions(el.value);
+      }
+      applyFilters();
+    }
+
+    // Render KPIs e barra de status
+    function renderKPIs(filtered) {
+      const totalBase = SALES_DATA.length;
+      const totalBaseRevenue = SALES_DATA.reduce((acc, d) => acc + d.preco, 0);
+      const baseAvgTicket = totalBaseRevenue / totalBase;
+
+      const count = filtered.length;
+      const revenue = filtered.reduce((acc, d) => acc + d.preco, 0);
+      const avgTicket = count > 0 ? revenue / count : 0;
+      const maxSale = count > 0 ? Math.max(...filtered.map(d => d.preco)) : 0;
+      const minSale = count > 0 ? Math.min(...filtered.map(d => d.preco)) : 0;
+      const activeModels = new Set(filtered.map(d => d.modelo)).size;
+
+      const salesSharePct = ((count / totalBase) * 100).toFixed(0);
+      const revSharePct = ((revenue / totalBaseRevenue) * 100).toFixed(1).replace('.', ',');
+
+      const elSales = document.getElementById('kpi-total-sales');
+      const elSalesShare = document.getElementById('kpi-sales-share');
+      const elModelsCount = document.getElementById('kpi-models-count');
+      const elRev = document.getElementById('kpi-total-revenue');
+      const elRevShare = document.getElementById('kpi-revenue-share');
+      const elMaxSale = document.getElementById('kpi-max-sale');
+      const elAvgTicket = document.getElementById('kpi-avg-ticket');
+      const elTicketDelta = document.getElementById('kpi-ticket-delta');
+      const elPriceRange = document.getElementById('kpi-price-range');
+
+      if (elSales) elSales.textContent = fmtInt.format(count);
+      if (elSalesShare) elSalesShare.textContent = `${salesSharePct}% da base`;
+      if (elModelsCount) elModelsCount.textContent = count > 0 ? `${activeModels} ${activeModels === 1 ? 'linha' : 'linhas'}` : '0 linhas';
+
+      if (elRev) elRev.textContent = fmtBRL.format(revenue);
+      if (elRevShare) elRevShare.textContent = `${revSharePct}% do faturamento`;
+      if (elMaxSale) elMaxSale.textContent = count > 0 ? fmtBRL.format(maxSale) : '—';
+
+      if (elAvgTicket) elAvgTicket.textContent = count > 0 ? fmtBRL.format(Math.round(avgTicket)) : '—';
+      if (elPriceRange) {
+        elPriceRange.textContent = count > 0
+          ? `${formatCompactBRL(minSale)} – ${formatCompactBRL(maxSale)}`
+          : 'Sem registros';
+      }
+
+      if (elTicketDelta) {
+        elTicketDelta.className = 'delta-pill';
+        if (count === 0) {
+          elTicketDelta.textContent = 'Sem dados';
+        } else if (count === totalBase) {
+          elTicketDelta.textContent = 'Média geral';
+        } else {
+          const diffPct = ((avgTicket - baseAvgTicket) / baseAvgTicket) * 100;
+          const formatted = `${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(1).replace('.', ',')}% vs. base`;
+          elTicketDelta.textContent = formatted;
+          if (diffPct > 0.5) elTicketDelta.classList.add('pos');
+          else if (diffPct < -0.5) elTicketDelta.classList.add('neg');
+        }
+      }
+    }
+
+    function renderFilterStatus(filtered) {
+      const f = getActiveFilters();
+      const summaryEl = document.getElementById('filter-summary');
+      const chipsEl = document.getElementById('active-chips');
+      const resetBtn = document.getElementById('btn-reset-filters');
+
+      if (summaryEl) {
+        summaryEl.innerHTML = `Exibindo <strong>${fmtInt.format(filtered.length)}</strong> de <strong>${fmtInt.format(SALES_DATA.length)}</strong> vendas sanitizadas`;
+      }
+
+      const entries = [
+        { key: 'modelo', label: 'Modelo', val: f.modelo },
+        { key: 'estado', label: 'UF', val: f.estado },
+        { key: 'cidade', label: 'Cidade', val: f.cidade },
+        { key: 'ano', label: 'Ano', val: f.ano },
+        { key: 'metodo', label: 'Pagamento', val: f.metodo }
+      ].filter(item => item.val !== '');
+
+      if (resetBtn) {
+        resetBtn.disabled = entries.length === 0 && state.search.trim() === '';
+      }
+
+      if (chipsEl) {
+        chipsEl.innerHTML = '';
+        entries.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'filter-chip';
+          btn.setAttribute('aria-label', `Remover filtro ${item.label}: ${item.val}`);
+          btn.innerHTML = `<span>${item.label}: ${item.val}</span><span aria-hidden="true">×</span>`;
+          btn.onclick = function() { clearSingleFilter(item.key); };
+          chipsEl.appendChild(btn);
+        });
+      }
+    }
+
+    // Configuração global de tooltips do Chart.js
+    function buildTooltipConfig(t) {
+      return {
+        backgroundColor: t.tooltipBg,
+        titleColor: t.tooltipTxt,
+        bodyColor: t.tooltipTxt,
+        borderColor: t.border,
+        borderWidth: 1,
+        padding: 10,
+        cornerRadius: 8,
+        titleFont: { family: t.font, size: 12, weight: '600' },
+        bodyFont: { family: t.fontMono, size: 12 }
+      };
+    }
+
+    // Gráfico 1: Receita Total / Volume por Modelo
+    function renderModelChart(filtered) {
+      const emptyEl = document.getElementById('empty-model');
+      const footnoteEl = document.getElementById('footnote-top-model');
+      const canvas = document.getElementById('chart-model-revenue');
+      if (!canvas) return;
+
+      if (filtered.length === 0) {
+        if (emptyEl) emptyEl.classList.add('visible');
+        if (footnoteEl) footnoteEl.textContent = '—';
+        if (charts.model) { charts.model.destroy(); charts.model = null; }
+        return;
+      }
+      if (emptyEl) emptyEl.classList.remove('visible');
+
+      const grouped = {};
+      filtered.forEach(d => {
+        if (!grouped[d.modelo]) grouped[d.modelo] = { modelo: d.modelo, revenue: 0, count: 0 };
+        grouped[d.modelo].revenue += d.preco;
+        grouped[d.modelo].count += 1;
+      });
+
+      const metricKey = state.modelMetric === 'volume' ? 'count' : 'revenue';
+      const sorted = Object.values(grouped).sort((a, b) => b[metricKey] - a[metricKey]);
+      const t = getThemeTokens();
+      const activeModel = getActiveFilters().modelo;
+
+      const top = sorted[0];
+      if (footnoteEl && top) {
+        footnoteEl.textContent = `Líder: ${top.modelo} (${formatCompactBRL(top.revenue)} • ${top.count} un.)`;
+      }
+
+      if (charts.model) charts.model.destroy();
+      charts.model = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: sorted.map(d => d.modelo),
+          datasets: [{
+            label: state.modelMetric === 'volume' ? 'Volume (un.)' : 'Receita Total',
+            data: sorted.map(d => d[metricKey]),
+            backgroundColor: sorted.map(d =>
+              !activeModel || activeModel === d.modelo ? t.data1 : t.dataMuted
+            ),
+            borderRadius: 4,
+            borderSkipped: false,
+            barPercentage: 0.68
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: function(_, elements) {
+            if (elements && elements.length > 0) {
+              const idx = elements[0].index;
+              toggleFilterValue('filter-model', sorted[idx].modelo);
+            }
+          },
+          onHover: function(event, elements) {
+            if (event.native && event.native.target) {
+              event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              ...buildTooltipConfig(t),
+              callbacks: {
+                label: function(ctx) {
+                  const row = sorted[ctx.dataIndex];
+                  const ticket = row.revenue / row.count;
+                  return [
+                    ` Receita: ${fmtBRL.format(row.revenue)}`,
+                    ` Volume: ${row.count} ${row.count === 1 ? 'venda' : 'vendas'}`,
+                    ` Ticket Médio: ${fmtBRL.format(Math.round(ticket))}`
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: t.border },
+              border: { display: false },
+              ticks: {
+                color: t.txt2,
+                font: { family: t.fontMono, size: 11 },
+                callback: function(val) {
+                  if (state.modelMetric === 'volume') return `${val} un`;
+                  return `R$ ${(val / 1000000).toFixed(1).replace('.', ',')}M`;
+                }
+              }
+            },
+            y: {
+              grid: { display: false },
+              border: { display: false },
+              ticks: {
+                color: t.txt,
+                font: { family: t.font, size: 12, weight: '500' }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Gráfico 4: Participação dos Métodos de Pagamento
+    function renderPaymentChart(filtered) {
+      const emptyEl = document.getElementById('empty-payment');
+      const legendEl = document.getElementById('payment-legend-list');
+      const centerValEl = document.getElementById('donut-center-val');
+      const footnoteEl = document.getElementById('footnote-top-payment');
+      const canvas = document.getElementById('chart-payment-share');
+      if (!canvas) return;
+
+      if (filtered.length === 0) {
+        if (emptyEl) emptyEl.classList.add('visible');
+        if (legendEl) legendEl.innerHTML = '';
+        if (centerValEl) centerValEl.textContent = '0';
+        if (footnoteEl) footnoteEl.textContent = '—';
+        if (charts.payment) { charts.payment.destroy(); charts.payment = null; }
+        return;
+      }
+      if (emptyEl) emptyEl.classList.remove('visible');
+
+      const grouped = {};
+      filtered.forEach(d => {
+        if (!grouped[d.metodo]) grouped[d.metodo] = { metodo: d.metodo, count: 0, revenue: 0 };
+        grouped[d.metodo].count += 1;
+        grouped[d.metodo].revenue += d.preco;
+      });
+
+      const sorted = Object.values(grouped).sort((a, b) => b.count - a.count);
+      const total = filtered.length;
+      const t = getThemeTokens();
+      const palette = [t.data1, t.data3, t.data4, t.data5];
+      const activePayment = getActiveFilters().metodo;
+
+      if (centerValEl) centerValEl.textContent = fmtInt.format(total);
+      if (footnoteEl && sorted[0]) {
+        const topPct = ((sorted[0].count / total) * 100).toFixed(0);
+        footnoteEl.textContent = `Principal: ${sorted[0].metodo} (${topPct}%)`;
+      }
+
+      if (legendEl) {
+        legendEl.innerHTML = '';
+        sorted.forEach((item, idx) => {
+          const pct = ((item.count / total) * 100).toFixed(1).replace('.', ',');
+          const color = palette[idx % palette.length];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `legend-item${activePayment === item.metodo ? ' selected' : ''}`;
+          btn.onclick = function() { toggleFilterValue('filter-payment', item.metodo); };
+          btn.innerHTML = `
+            <span class="legend-left">
+              <span class="legend-swatch" style="background-color:${color};"></span>
+              <span class="legend-name">${item.metodo}</span>
+            </span>
+            <span class="legend-right">
+              <span class="legend-count">${item.count} un.</span>
+              <span class="legend-pct">${pct}%</span>
+            </span>
+          `;
+          legendEl.appendChild(btn);
+        });
+      }
+
+      if (charts.payment) charts.payment.destroy();
+      charts.payment = new Chart(canvas, {
+        type: 'doughnut',
+        data: {
+          labels: sorted.map(d => d.metodo),
+          datasets: [{
+            data: sorted.map(d => d.count),
+            backgroundColor: sorted.map((_, idx) => palette[idx % palette.length]),
+            borderColor: t.card,
+            borderWidth: 2,
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          onClick: function(_, elements) {
+            if (elements && elements.length > 0) {
+              const idx = elements[0].index;
+              toggleFilterValue('filter-payment', sorted[idx].metodo);
+            }
+          },
+          onHover: function(event, elements) {
+            if (event.native && event.native.target) {
+              event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              ...buildTooltipConfig(t),
+              callbacks: {
+                label: function(ctx) {
+                  const row = sorted[ctx.dataIndex];
+                  const pct = ((row.count / total) * 100).toFixed(1).replace('.', ',');
+                  return [
+                    ` Participação: ${pct}% (${row.count} un.)`,
+                    ` Receita: ${fmtBRL.format(row.revenue)}`
+                  ];
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Gráfico 3: Distribuição por Estado ou Região
+    function renderGeoChart(filtered) {
+      const emptyEl = document.getElementById('empty-geo');
+      const footnoteEl = document.getElementById('footnote-top-geo');
+      const canvas = document.getElementById('chart-state-dist');
+      if (!canvas) return;
+
+      if (filtered.length === 0) {
+        if (emptyEl) emptyEl.classList.add('visible');
+        if (footnoteEl) footnoteEl.textContent = '—';
+        if (charts.geo) { charts.geo.destroy(); charts.geo = null; }
+        return;
+      }
+      if (emptyEl) emptyEl.classList.remove('visible');
+
+      const key = state.geoMode === 'region' ? 'regiao' : 'estado';
+      const grouped = {};
+      filtered.forEach(d => {
+        const k = d[key];
+        if (!grouped[k]) grouped[k] = { label: k, count: 0, revenue: 0 };
+        grouped[k].count += 1;
+        grouped[k].revenue += d.preco;
+      });
+
+      const sorted = Object.values(grouped).sort((a, b) => b.count - a.count || b.revenue - a.revenue);
+      const t = getThemeTokens();
+      const activeState = getActiveFilters().estado;
+
+      if (footnoteEl && sorted[0]) {
+        const share = ((sorted[0].count / filtered.length) * 100).toFixed(0);
+        footnoteEl.textContent = `Maior praça: ${sorted[0].label} (${sorted[0].count} un. • ${share}%)`;
+      }
+
+      if (charts.geo) charts.geo.destroy();
+      charts.geo = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: sorted.map(d => d.label),
+          datasets: [{
+            label: 'Volume de Vendas',
+            data: sorted.map(d => d.count),
+            backgroundColor: sorted.map(d => {
+              if (state.geoMode === 'state' && activeState && activeState !== d.label) {
+                return t.dataMuted;
+              }
+              return t.data2;
+            }),
+            borderRadius: 4,
+            borderSkipped: false,
+            barPercentage: 0.68
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: function(_, elements) {
+            if (state.geoMode === 'state' && elements && elements.length > 0) {
+              const idx = elements[0].index;
+              toggleFilterValue('filter-state', sorted[idx].label);
+            }
+          },
+          onHover: function(event, elements) {
+            if (event.native && event.native.target) {
+              event.native.target.style.cursor = (state.geoMode === 'state' && elements.length) ? 'pointer' : 'default';
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              ...buildTooltipConfig(t),
+              callbacks: {
+                label: function(ctx) {
+                  const row = sorted[ctx.dataIndex];
+                  const share = ((row.count / filtered.length) * 100).toFixed(1).replace('.', ',');
+                  return [
+                    ` Vendas: ${row.count} un. (${share}%)`,
+                    ` Receita: ${fmtBRL.format(row.revenue)}`
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: t.border },
+              border: { display: false },
+              ticks: {
+                color: t.txt2,
+                precision: 0,
+                font: { family: t.fontMono, size: 11 }
+              }
+            },
+            y: {
+              grid: { display: false },
+              border: { display: false },
+              ticks: {
+                color: t.txt,
+                font: { family: t.font, size: 12, weight: '500' }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Gráfico 2: Volume e Faturamento por Ano do Modelo
+    function renderYearChart(filtered) {
+      const emptyEl = document.getElementById('empty-year');
+      const footnoteEl = document.getElementById('footnote-top-year');
+      const canvas = document.getElementById('chart-year-trend');
+      if (!canvas) return;
+
+      if (filtered.length === 0) {
+        if (emptyEl) emptyEl.classList.add('visible');
+        if (footnoteEl) footnoteEl.textContent = '—';
+        if (charts.year) { charts.year.destroy(); charts.year = null; }
+        return;
+      }
+      if (emptyEl) emptyEl.classList.remove('visible');
+
+      const grouped = {};
+      filtered.forEach(d => {
+        if (!grouped[d.ano]) grouped[d.ano] = { ano: d.ano, count: 0, revenue: 0 };
+        grouped[d.ano].count += 1;
+        grouped[d.ano].revenue += d.preco;
+      });
+
+      const sorted = Object.values(grouped).sort((a, b) => a.ano - b.ano);
+      const t = getThemeTokens();
+      const peakYear = [...sorted].sort((a, b) => b.revenue - a.revenue)[0];
+      if (footnoteEl && peakYear) {
+        footnoteEl.textContent = `Pico de receita: ${peakYear.ano} (${formatCompactBRL(peakYear.revenue)})`;
+      }
+
+      if (charts.year) charts.year.destroy();
+      charts.year = new Chart(canvas, {
+        data: {
+          labels: sorted.map(d => String(d.ano)),
+          datasets: [
+            {
+              type: 'line',
+              label: 'Faturamento (R$ mi)',
+              data: sorted.map(d => Number((d.revenue / 1000000).toFixed(2))),
+              borderColor: t.data3,
+              backgroundColor: t.data3,
+              borderWidth: 2.5,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+              tension: 0.25,
+              yAxisID: 'yRev',
+              order: 1
+            },
+            {
+              type: 'bar',
+              label: 'Volume (un.)',
+              data: sorted.map(d => d.count),
+              backgroundColor: t.data1,
+              borderRadius: 4,
+              barPercentage: 0.52,
+              yAxisID: 'yVol',
+              order: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          onClick: function(_, elements) {
+            if (elements && elements.length > 0) {
+              const idx = elements[0].index;
+              toggleFilterValue('filter-year', sorted[idx].ano);
+            }
+          },
+          onHover: function(event, elements) {
+            if (event.native && event.native.target) {
+              event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+            }
+          },
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'start',
+              labels: {
+                color: t.txt2,
+                usePointStyle: true,
+                boxWidth: 8,
+                font: { family: t.font, size: 12 }
+              }
+            },
+            tooltip: {
+              ...buildTooltipConfig(t),
+              callbacks: {
+                label: function(ctx) {
+                  const row = sorted[ctx.dataIndex];
+                  if (ctx.datasetIndex === 0) {
+                    return ` Faturamento: ${fmtBRL.format(row.revenue)}`;
+                  }
+                  return ` Volume: ${row.count} ${row.count === 1 ? 'venda' : 'vendas'}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              border: { display: false },
+              ticks: {
+                color: t.txt,
+                font: { family: t.fontMono, size: 12, weight: '500' }
+              }
+            },
+            yVol: {
+              type: 'linear',
+              position: 'left',
+              beginAtZero: true,
+              grid: { color: t.border },
+              border: { display: false },
+              ticks: {
+                color: t.txt2,
+                precision: 0,
+                font: { family: t.fontMono, size: 11 }
+              }
+            },
+            yRev: {
+              type: 'linear',
+              position: 'right',
+              beginAtZero: true,
+              grid: { display: false },
+              border: { display: false },
+              ticks: {
+                color: t.pos,
+                font: { family: t.fontMono, size: 11 },
+                callback: function(val) { return `R$ ${val}M`; }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Tabela paginada e ordenável
+    function renderTable(filtered) {
+      const tbody = document.getElementById('sales-table-body');
+      const rangeInfo = document.getElementById('table-range-info');
+      const pageInd = document.getElementById('page-indicator');
+      const prevBtn = document.getElementById('btn-prev-page');
+      const nextBtn = document.getElementById('btn-next-page');
+      if (!tbody) return;
+
+      const q = state.search.trim().toLowerCase();
+      let rows = filtered;
+      if (q) {
+        rows = filtered.filter(d =>
+          d.id.toLowerCase().includes(q) ||
+          d.modelo.toLowerCase().includes(q) ||
+          d.cidade.toLowerCase().includes(q) ||
+          d.estado.toLowerCase().includes(q) ||
+          d.metodo.toLowerCase().includes(q)
+        );
+      }
+
+      const sorted = [...rows].sort((a, b) => {
+        const va = a[state.sortKey];
+        const vb = b[state.sortKey];
+        let cmp = 0;
+        if (typeof va === 'number' && typeof vb === 'number') {
+          cmp = va - vb;
+        } else {
+          cmp = String(va).localeCompare(String(vb), 'pt-BR');
+        }
+        return state.sortDir === 'asc' ? cmp : -cmp;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(sorted.length / state.pageSize));
+      if (state.page > totalPages) state.page = totalPages;
+
+      const startIdx = (state.page - 1) * state.pageSize;
+      const pageRows = sorted.slice(startIdx, startIdx + state.pageSize);
+
+      tbody.innerHTML = '';
+      if (pageRows.length === 0) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td colspan="8" class="table-empty-cell">Nenhum registro encontrado para o recorte atual.</td>`;
+        tbody.appendChild(tr);
+      } else {
+        pageRows.forEach(row => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="mono-cell">${row.id}</td>
+            <td><span class="model-tag">${row.modelo}</span></td>
+            <td>${row.cidade}</td>
+            <td class="mono-cell">${row.estado}</td>
+            <td>${row.regiao}</td>
+            <td class="num mono-cell">${row.ano}</td>
+            <td>${row.metodo}</td>
+            <td class="num price-cell">${fmtBRL.format(row.preco)}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      if (rangeInfo) {
+        if (sorted.length === 0) {
+          rangeInfo.textContent = 'Mostrando 0 registros';
+        } else {
+          const endIdx = Math.min(startIdx + state.pageSize, sorted.length);
+          rangeInfo.textContent = `Mostrando ${startIdx + 1}–${endIdx} de ${fmtInt.format(sorted.length)} registros`;
+        }
+      }
+      if (pageInd) pageInd.textContent = `${state.page} / ${totalPages}`;
+      if (prevBtn) prevBtn.disabled = state.page <= 1;
+      if (nextBtn) nextBtn.disabled = state.page >= totalPages;
+    }
+
+    function setModelMetric(metric) {
+      state.modelMetric = metric;
+      const btnRev = document.getElementById('btn-model-rev');
+      const btnVol = document.getElementById('btn-model-vol');
+      if (btnRev) btnRev.classList.toggle('active', metric === 'revenue');
+      if (btnVol) btnVol.classList.toggle('active', metric === 'volume');
+      renderModelChart(getFilteredData());
+    }
+
+    function setGeoMode(mode) {
+      state.geoMode = mode;
+      const btnState = document.getElementById('btn-geo-state');
+      const btnRegion = document.getElementById('btn-geo-region');
+      if (btnState) btnState.classList.toggle('active', mode === 'state');
+      if (btnRegion) btnRegion.classList.toggle('active', mode === 'region');
+      renderGeoChart(getFilteredData());
+    }
+
+    function setSort(key) {
+      if (state.sortKey === key) {
+        state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.sortKey = key;
+        state.sortDir = (key === 'preco' || key === 'ano') ? 'desc' : 'asc';
+      }
+      document.querySelectorAll('.sort-btn').forEach(btn => {
+        const isCurrent = btn.dataset.sort === state.sortKey;
+        btn.classList.toggle('active', isCurrent);
+        const arrow = btn.querySelector('span');
+        if (arrow) {
+          arrow.textContent = isCurrent ? (state.sortDir === 'asc' ? '↑' : '↓') : '↕';
+        }
+      });
+      renderTable(getFilteredData());
+    }
+
+    function onSearchInput() {
+      const el = document.getElementById('table-search');
+      state.search = el ? el.value : '';
+      state.page = 1;
+      renderTable(getFilteredData());
+      renderFilterStatus(getFilteredData());
+    }
+
+    function changePage(delta) {
+      state.page += delta;
+      renderTable(getFilteredData());
+    }
+
+    function toggleTheme() {
+      const next = state.theme === 'light' ? 'dark' : 'light';
+      state.theme = next;
+      document.documentElement.setAttribute('data-theme', next);
+
+      const toggleBtn = document.getElementById('theme-toggle');
+      const labelEl = document.getElementById('theme-label');
+      const sunIcon = document.getElementById('theme-icon-sun');
+      const moonIcon = document.getElementById('theme-icon-moon');
+
+      if (toggleBtn) toggleBtn.setAttribute('aria-pressed', String(next === 'dark'));
+      if (labelEl) labelEl.textContent = next === 'dark' ? 'Modo Claro' : 'Modo Escuro';
+      if (sunIcon) sunIcon.style.display = next === 'dark' ? 'inline-block' : 'none';
+      if (moonIcon) moonIcon.style.display = next === 'dark' ? 'none' : 'inline-block';
+
+      renderAll();
+    }
+
+    function renderAll() {
+      const filtered = getFilteredData();
+      renderFilterStatus(filtered);
+      renderKPIs(filtered);
+      renderModelChart(filtered);
+      renderPaymentChart(filtered);
+      renderGeoChart(filtered);
+      renderYearChart(filtered);
+      renderTable(filtered);
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      initFilterOptions();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
